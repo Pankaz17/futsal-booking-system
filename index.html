@@ -1,11 +1,259 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futsal Booking System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+  </style>
 </head>
-<body>
-    <h1>hello</h1>
+<body class="bg-slate-100 text-slate-900">
+  <div class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <header class="mb-8 rounded-3xl bg-gradient-to-r from-sky-600 to-cyan-500 p-8 text-white shadow-xl shadow-sky-500/20">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm uppercase tracking-[0.3em] text-cyan-100/90">Futsal Booking</p>
+            <h1 class="mt-4 text-3xl font-semibold sm:text-4xl">Reserve your court in seconds</h1>
+            <p class="mt-3 max-w-2xl text-sky-100/90">Pick a slot, choose the court, and confirm your booking with our simple scheduling dashboard.</p>
+          </div>
+          <div class="rounded-3xl bg-white/10 px-5 py-4 text-slate-100 ring-1 ring-white/10 backdrop-blur">
+            <p class="text-sm text-slate-200">Available courts</p>
+            <p class="mt-2 text-3xl font-semibold">3</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+        <section class="space-y-6">
+          <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Today&#39;s schedule</p>
+                <h2 class="mt-2 text-2xl font-semibold">Court availability</h2>
+              </div>
+              <div class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-700">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                Live status
+              </div>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-3xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm text-slate-500">Court A</p>
+                  <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Open</span>
+                </div>
+                <p class="mt-3 text-5xl font-semibold text-slate-900">08:00 - 22:00</p>
+                <p class="mt-3 text-sm text-slate-500">5-a-side court with lights and seating.</p>
+              </div>
+              <div class="rounded-3xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm text-slate-500">Court B</p>
+                  <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Limited</span>
+                </div>
+                <p class="mt-3 text-5xl font-semibold text-slate-900">09:00 - 19:00</p>
+                <p class="mt-3 text-sm text-slate-500">Indoor turf with scoreboards.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Select a slot</p>
+                <h2 class="mt-2 text-2xl font-semibold">Available times</h2>
+              </div>
+              <button id="resetButton" class="inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">Reset selection</button>
+            </div>
+
+            <div id="slotGrid" class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+          </div>
+        </section>
+
+        <aside class="space-y-6">
+          <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm uppercase tracking-[0.25em] text-slate-500">Booking details</p>
+                <h2 class="mt-2 text-2xl font-semibold">Your reservation</h2>
+              </div>
+              <div class="text-right text-sm text-slate-400">Auto-save</div>
+            </div>
+
+            <form id="bookingForm" class="mt-6 space-y-5">
+              <div>
+                <label class="text-sm font-medium text-slate-700">Selected slot</label>
+                <div id="selectedSlot" class="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-600">No slot selected yet.</div>
+              </div>
+
+              <div>
+                <label for="teamName" class="text-sm font-medium text-slate-700">Team / name</label>
+                <input id="teamName" type="text" placeholder="Team Phoenix" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100" required />
+              </div>
+
+              <div>
+                <label for="players" class="text-sm font-medium text-slate-700">Players</label>
+                <input id="players" type="number" min="5" max="12" placeholder="6" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100" required />
+              </div>
+
+              <div>
+                <label for="notes" class="text-sm font-medium text-slate-700">Notes</label>
+                <textarea id="notes" rows="3" placeholder="Special requests or coach name" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></textarea>
+              </div>
+
+              <button type="submit" class="w-full rounded-2xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-700">Confirm booking</button>
+            </form>
+          </div>
+
+          <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/80">
+            <p class="text-sm uppercase tracking-[0.25em] text-slate-500">Booking summary</p>
+            <div id="summary" class="mt-5 space-y-4 text-slate-700">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-sm text-slate-500">Total bookings</p>
+                <p id="bookingCount" class="mt-2 text-3xl font-semibold text-slate-900">0</p>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-sm text-slate-500">Next confirmation</p>
+                <p id="nextBooking" class="mt-2 text-lg font-semibold text-slate-900">None</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <template id="slotTemplate">
+    <button class="group flex w-full items-start justify-between rounded-3xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-slate-300 hover:bg-slate-100" type="button">
+      <div>
+        <p class="text-sm font-semibold text-slate-900"></p>
+        <p class="mt-2 text-sm text-slate-500"></p>
+      </div>
+      <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition group-hover:bg-slate-100">Select</span>
+    </button>
+  </template>
+
+  <script>
+    const slots = [
+      { id: 1, court: 'Court A', time: '09:00 – 10:00', status: 'available' },
+      { id: 2, court: 'Court B', time: '10:00 – 11:00', status: 'available' },
+      { id: 3, court: 'Court C', time: '11:00 – 12:00', status: 'booked' },
+      { id: 4, court: 'Court A', time: '12:00 – 13:00', status: 'available' },
+      { id: 5, court: 'Court B', time: '13:00 – 14:00', status: 'available' },
+      { id: 6, court: 'Court C', time: '14:00 – 15:00', status: 'available' },
+    ];
+
+    const slotGrid = document.getElementById('slotGrid');
+    const selectedSlotEl = document.getElementById('selectedSlot');
+    const bookingForm = document.getElementById('bookingForm');
+    const teamNameInput = document.getElementById('teamName');
+    const playersInput = document.getElementById('players');
+    const notesInput = document.getElementById('notes');
+    const bookingCount = document.getElementById('bookingCount');
+    const nextBooking = document.getElementById('nextBooking');
+    const resetButton = document.getElementById('resetButton');
+
+    let selectedSlotId = null;
+    let confirmedBookings = [];
+
+    function renderSlots() {
+      slotGrid.innerHTML = '';
+      const template = document.getElementById('slotTemplate');
+
+      slots.forEach(slot => {
+        const node = template.content.firstElementChild.cloneNode(true);
+        const title = node.querySelector('p.text-sm.font-semibold');
+        const subtitle = node.querySelector('p.mt-2.text-sm.text-slate-500');
+        const action = node.querySelector('span');
+
+        title.textContent = `${slot.court}`;
+        subtitle.textContent = slot.time;
+        action.textContent = slot.status === 'booked' ? 'Booked' : 'Select';
+
+        if (slot.status === 'booked') {
+          node.classList.add('cursor-not-allowed', 'opacity-60');
+          node.disabled = true;
+          node.style.pointerEvents = 'none';
+          action.classList.remove('border-slate-300', 'bg-white');
+          action.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-600');
+        }
+
+        node.addEventListener('click', () => selectSlot(slot.id));
+        slotGrid.appendChild(node);
+      });
+    }
+
+    function selectSlot(id) {
+      selectedSlotId = id;
+      const slot = slots.find(item => item.id === id);
+      selectedSlotEl.textContent = `${slot.court} · ${slot.time}`;
+      document.querySelectorAll('#slotGrid button').forEach(button => {
+        button.classList.remove('border-sky-500', 'bg-sky-50');
+      });
+      const selectedButton = [...slotGrid.children].find(button => button.querySelector('p.text-sm.font-semibold').textContent === slot.court && button.querySelector('p.mt-2.text-sm.text-slate-500').textContent === slot.time);
+      if (selectedButton) {
+        selectedButton.classList.add('border-sky-500', 'bg-sky-50');
+      }
+    }
+
+    function updateSummary() {
+      bookingCount.textContent = confirmedBookings.length;
+      if (confirmedBookings.length === 0) {
+        nextBooking.textContent = 'None';
+      } else {
+        const next = confirmedBookings[confirmedBookings.length - 1];
+        nextBooking.textContent = `${next.court} · ${next.time} (${next.team})`;
+      }
+    }
+
+    bookingForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!selectedSlotId) {
+        alert('Please select a slot before confirming your booking.');
+        return;
+      }
+
+      const slot = slots.find(item => item.id === selectedSlotId);
+      if (!slot || slot.status === 'booked') {
+        alert('Selected slot is not available. Choose another slot.');
+        return;
+      }
+
+      const booking = {
+        court: slot.court,
+        time: slot.time,
+        team: teamNameInput.value.trim() || 'Unnamed team',
+        players: playersInput.value,
+        notes: notesInput.value.trim(),
+      };
+
+      slot.status = 'booked';
+      confirmedBookings.push(booking);
+      renderSlots();
+      updateSummary();
+      selectedSlotId = null;
+      selectedSlotEl.textContent = 'No slot selected yet.';
+      bookingForm.reset();
+
+      const message = `Booked ${booking.court} at ${booking.time} for ${booking.team}.`;
+      alert(message);
+    });
+
+    resetButton.addEventListener('click', () => {
+      selectedSlotId = null;
+      selectedSlotEl.textContent = 'No slot selected yet.';
+      document.querySelectorAll('#slotGrid button').forEach(button => {
+        button.classList.remove('border-sky-500', 'bg-sky-50');
+      });
+    });
+
+    renderSlots();
+    updateSummary();
+  </script>
 </body>
 </html>
